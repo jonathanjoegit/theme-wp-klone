@@ -74,6 +74,10 @@ function klone_link_option( $key, $default = '' ) {
 	if ( wp_parse_url( $url, PHP_URL_SCHEME ) ) { return $url; }
 	return home_url( $url );
 }
+function klone_link_is_external( $url ) {
+	$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+	return in_array( $scheme, array( 'http', 'https' ), true );
+}
 function klone_sanitize_embed_markup( $value ) {
 	return is_string( $value ) ? trim( $value ) : '';
 }
@@ -149,7 +153,7 @@ function klone_content_fields() {
 			'hero_music_label' => array( 'Bouton accueil : musique', 'text', 'Discover the album' ),
 			'hero_music_url' => array( 'Bouton accueil : lien musique', 'url', '#music' ),
 			'hero_store_label' => array( 'Bouton accueil : boutique', 'text', 'Music & merch' ),
-			'hero_scroll_label' => array( 'Indication pour faire défiler', 'text', 'Explore' ),
+			'hero_scroll_label' => array( 'Texte du lien pour faire défiler', 'text', 'Explore' ), 'hero_scroll_url' => array( 'Destination du lien pour faire défiler', 'url', '#music' ),
 			'nav_music' => array( 'Menu : musique', 'text', 'Music' ), 'nav_music_url' => array( 'Menu : destination musique', 'url', '#music' ),
 			'nav_videos' => array( 'Menu : vidéos', 'text', 'Videos' ), 'nav_videos_url' => array( 'Menu : destination vidéos', 'url', '#videos' ),
 			'nav_tour' => array( 'Menu : dates', 'text', 'Tour Dates' ), 'nav_tour_url' => array( 'Menu : destination dates', 'url', '#tour' ),
@@ -180,12 +184,12 @@ function klone_content_fields() {
 		'tour' => array( 'Dates de concert', array(
 			'tour_eyebrow' => array( 'Petit titre', 'text', '03 / On the road' ), 'tour_heading' => array( 'Titre de section', 'text', 'Tour Dates' ), 'tour_intro' => array( 'Texte à côté du titre', 'textarea', 'Upcoming shows, cities and ticket information.' ),
 			'tour_status' => array( 'Message / statut', 'text', '2026 / 2027 — SHOW ANNOUNCEMENTS COMING SOON' ), 'tour_description' => array( 'Texte sous le statut', 'textarea', 'Confirmed concerts and official ticket links will appear here once the touring schedule is validated.' ),
-			'tour_button' => array( 'Texte du bouton', 'text', 'Get tour updates' ), 'tour_url' => array( 'Lien des dates (section et pied de page)', 'url', 'https://www.songkick.com/artists/487951-klone' ),
+			'tour_button' => array( 'Texte du bouton', 'text', 'Get tour updates' ), 'tour_url' => array( 'Destination du bouton des dates (URL externe ou #ancre)', 'url', 'https://www.songkick.com/artists/487951-klone' ),
 			'tour_embed_html' => array( 'Code HTML Songkick', 'html', '<a href="https://www.songkick.com/artists/487951-klone" class="songkick-widget" data-theme="dark" data-track-button="on" data-detect-style="off" data-background-color="rgba(8,11,16,1)" data-font-color="rgba(243,240,236,1)" data-button-bg-color="rgba(181,155,100,1)" data-button-text-color="rgba(8,11,16,1)" data-locale="en" data-other-artists="on" data-share-button="on" data-country-filter="on" data-rsvp="on" data-request-show="on" data-past-events="on" data-past-events-offtour="on" data-remind-me="off" style="display:none;"></a><script src="//widget-app.songkick.com/injector/10240683"></script>' ),
 		) ),
 		'store' => array( 'Boutique externe', array(
 			'store_eyebrow' => array( 'Petit titre', 'text', '04 / Official merch' ), 'store_heading' => array( 'Titre de section', 'text', 'Store' ), 'store_description' => array( 'Texte de la section', 'textarea', 'Records, vinyl and official KLONE apparel.' ), 'store_button' => array( 'Texte du bouton (section)', 'text', 'Visit the store' ),
-			'store_url' => array( 'Lien Big Cartel (section et menu)', 'url', 'https://kloneofficialshop.bigcartel.com/' ),
+			'store_url' => array( 'Destination boutique (section et menu)', 'url', 'https://kloneofficialshop.bigcartel.com/' ),
 		) ),
 		'newsletter' => array( 'Newsletter (formulaire à ajouter plus tard)', array(
 			'newsletter_eyebrow' => array( 'Petit titre', 'text', '05 / Stay in touch' ), 'newsletter_heading' => array( 'Titre de section', 'text', 'Subscribe' ), 'newsletter_description' => array( 'Texte éditable (tu ajouteras le formulaire plus tard)', 'textarea', 'New music. Videos. Tour dates. Merch drops. Straight to your inbox.' ), 'newsletter_note' => array( 'Texte complémentaire', 'textarea', 'Demo form: no addresses are collected. To launch, connect a mailing list provider, privacy policy and subscription consent.' ), 'newsletter_embed_html' => array( 'Code HTML formulaire newsletter (à ajouter plus tard)', 'html', '' ),
@@ -196,15 +200,19 @@ function klone_content_fields() {
 			'contact_2_role' => array( 'Contact 2 : catégorie', 'text', 'Record label' ), 'contact_2_name' => array( 'Contact 2 : nom', 'text', 'V2 Records' ), 'contact_2_description' => array( 'Contact 2 : description', 'text', 'New album, label and distribution enquiries' ), 'contact_2_email' => array( 'Contact 2 : e-mail ou texte à afficher', 'email_or_text', 'Direct email to be confirmed' ),
 			'contact_3_role' => array( 'Contact 3 : catégorie', 'text', 'Booking / France' ), 'contact_3_name' => array( 'Contact 3 : nom', 'text', 'BASE PROD' ), 'contact_3_description' => array( 'Contact 3 : description', 'text', 'French live dates and festivals' ), 'contact_3_email' => array( 'Contact 3 : e-mail ou texte à afficher', 'email_or_text', 'Direct email to be confirmed' ),
 			'contact_4_role' => array( 'Contact 4 : catégorie', 'text', 'Booking / International' ), 'contact_4_name' => array( 'Contact 4 : nom', 'text', 'International booking' ), 'contact_4_description' => array( 'Contact 4 : description', 'text', 'Worldwide live dates and festivals' ), 'contact_4_email' => array( 'Contact 4 : e-mail ou texte à afficher', 'email_or_text', 'Agency details to be confirmed' ),
-			'social_facebook_show' => array( 'Afficher Facebook', 'checkbox', true ), 'social_facebook' => array( 'Facebook URL', 'url', 'https://www.facebook.com/KLONEBAND' ),
-			'social_instagram_show' => array( 'Afficher Instagram', 'checkbox', true ), 'social_instagram' => array( 'Instagram URL', 'url', 'https://www.instagram.com/' ),
-			'social_spotify_show' => array( 'Afficher Spotify', 'checkbox', true ), 'social_spotify' => array( 'Spotify URL', 'url', 'https://open.spotify.com/search/KLONE' ),
-			'social_youtube_show' => array( 'Afficher YouTube', 'checkbox', true ), 'social_youtube' => array( 'YouTube URL', 'url', 'https://www.youtube.com/@KLONEBAND' ),
-			'social_tiktok_show' => array( 'Afficher TikTok', 'checkbox', true ), 'social_tiktok' => array( 'TikTok URL', 'url', '' ),
+			'social_facebook_show' => array( 'Afficher Facebook', 'checkbox', true ), 'social_facebook' => array( 'Facebook URL externe', 'external_url', 'https://www.facebook.com/KLONEBAND' ),
+			'social_instagram_show' => array( 'Afficher Instagram', 'checkbox', true ), 'social_instagram' => array( 'Instagram URL externe', 'external_url', 'https://www.instagram.com/' ),
+			'social_spotify_show' => array( 'Afficher Spotify', 'checkbox', true ), 'social_spotify' => array( 'Spotify URL externe', 'external_url', 'https://open.spotify.com/search/KLONE' ),
+			'social_youtube_show' => array( 'Afficher YouTube', 'checkbox', true ), 'social_youtube' => array( 'YouTube URL externe', 'external_url', 'https://www.youtube.com/@KLONEBAND' ),
+			'social_tiktok_show' => array( 'Afficher TikTok', 'checkbox', true ), 'social_tiktok' => array( 'TikTok URL externe', 'external_url', '' ),
 		) ),
 		'footer' => array( 'Pied de page', array(
 			'footer_copy' => array( 'Texte de copyright (l’année reste automatique)', 'text', 'KLONE · Official website concept' ),
-			'footer_store_label' => array( 'Lien boutique', 'text', 'Official store' ), 'footer_tour_label' => array( 'Lien dates', 'text', 'Tour dates' ), 'footer_contact_label' => array( 'Lien contact', 'text', 'Contact' ), 'footer_contact_url' => array( 'Destination du lien contact', 'url', '#contact' ),
+			'footer_store_label' => array( 'Texte du lien boutique', 'text', 'Official store' ),
+			'footer_store_url' => array( 'Destination du lien boutique (URL externe ou #ancre)', 'url', get_theme_mod( 'klone_store_url', 'https://kloneofficialshop.bigcartel.com/' ) ),
+			'footer_tour_label' => array( 'Texte du lien Tour Dates', 'text', 'Tour dates' ),
+			'footer_tour_url' => array( 'Destination du lien Tour Dates (URL externe ou #ancre)', 'url', get_theme_mod( 'klone_tour_url', 'https://www.songkick.com/artists/487951-klone' ) ),
+			'footer_contact_label' => array( 'Texte du lien contact', 'text', 'Contact' ), 'footer_contact_url' => array( 'Destination du lien contact (URL externe ou #ancre)', 'url', '#contact' ),
 		) ),
 	);
 }
@@ -215,6 +223,7 @@ function klone_field_type_label( $type ) {
 		'text' => 'Texte court',
 		'textarea' => 'Texte long',
 		'url' => 'Lien (URL ou #ancre)',
+		'external_url' => 'URL externe',
 		'image' => 'Image (médiathèque)',
 		'checkbox' => 'Afficher / masquer',
 		'html' => 'Code d’intégration (administrateur)',
@@ -232,10 +241,10 @@ add_action( 'customize_register', function ( $customize ) {
 		$customize->add_section( 'klone_' . $section_id, array( 'title' => $section[0], 'panel' => 'klone_content', 'capability' => 'edit_pages' ) );
 		foreach ( $section[1] as $key => $field ) {
 			$type = $field[1];
-			$sanitize = 'html' === $type ? 'klone_sanitize_embed_markup' : ( 'url' === $type || 'image' === $type ? 'esc_url_raw' : ( 'checkbox' === $type ? 'rest_sanitize_boolean' : ( 'textarea' === $type ? 'sanitize_textarea_field' : 'sanitize_text_field' ) ) );
+			$sanitize = 'html' === $type ? 'klone_sanitize_embed_markup' : ( 'url' === $type || 'external_url' === $type || 'image' === $type ? 'esc_url_raw' : ( 'checkbox' === $type ? 'rest_sanitize_boolean' : ( 'textarea' === $type ? 'sanitize_textarea_field' : 'sanitize_text_field' ) ) );
 			$capability = 'html' === $type ? 'unfiltered_html' : 'edit_pages';
 			$customize->add_setting( 'klone_' . $key, array( 'default' => $field[2], 'capability' => $capability, 'sanitize_callback' => $sanitize ) );
-			$control_type = 'html' === $type ? 'textarea' : ( 'email_or_text' === $type ? 'text' : $type );
+			$control_type = 'html' === $type ? 'textarea' : ( 'email_or_text' === $type ? 'text' : ( 'external_url' === $type ? 'url' : $type ) );
 			$customize->add_control( 'klone_' . $key, array( 'label' => $field[0], 'section' => 'klone_' . $section_id, 'type' => $control_type, 'capability' => $capability ) );
 		}
 	}
@@ -324,7 +333,7 @@ function klone_save_site_content() {
 		} elseif ( isset( $posted[ $key ] ) && is_scalar( $posted[ $key ] ) ) {
 			$raw = (string) $posted[ $key ];
 			if ( 'html' === $type ) { $value = klone_sanitize_embed_markup( $raw ); }
-			elseif ( 'image' === $type || 'url' === $type ) { $value = esc_url_raw( $raw ); }
+			elseif ( 'image' === $type || 'url' === $type || 'external_url' === $type ) { $value = esc_url_raw( $raw ); }
 			elseif ( 'textarea' === $type ) { $value = sanitize_textarea_field( $raw ); }
 			else { $value = sanitize_text_field( $raw ); }
 		} else {
@@ -351,7 +360,7 @@ function klone_site_settings_page() {
 		'store' => 'Présentation et adresse du site de la boutique.',
 		'newsletter' => 'Textes de la rubrique. Le code du formulaire peut être ajouté plus tard par un administrateur.',
 		'contacts' => 'Coordonnées et réseaux sociaux. Une adresse peut être remplacée par une mention si elle n’est pas encore connue.',
-		'footer' => 'Libellés du pied de page. Les destinations Store et Tour Dates se règlent dans leurs rubriques respectives.',
+		'footer' => 'Réglez ici chaque libellé et destination du pied de page. Pour viser une section, saisissez son ancre, par exemple #dates ; pour un site externe, collez son adresse complète.',
 	);
 	?>
 	<div class="wrap">
@@ -388,7 +397,7 @@ function klone_site_settings_page() {
 					<?php elseif ( 'image' === $type ) : ?>
 						<div style="display:flex;gap:8px;align-items:center"><input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="url" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text klone-image-input"><button type="button" class="button klone-choose-image">Choisir une image</button></div>
 						<?php if ( $value ) : ?><img src="<?php echo esc_url( $value ); ?>" alt="" style="display:block;max-width:220px;max-height:110px;object-fit:contain;margin-top:8px" class="klone-image-preview"><?php else : ?><img src="" alt="" style="display:none;max-width:220px;max-height:110px;object-fit:contain;margin-top:8px" class="klone-image-preview"><?php endif; ?>
-					<?php elseif ( 'url' === $type ) : ?>
+					<?php elseif ( 'url' === $type || 'external_url' === $type ) : ?>
 						<input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="text" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text" placeholder="https://… ou #section">
 					<?php else : ?>
 						<input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="text" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text">
@@ -417,11 +426,11 @@ function klone_admin_guide() {
 		array( 'Identité et menu', 'branding', 'Modifier le logo, les textes de l’accueil et les libellés et liens du menu.' ),
 		array( 'Album', 'album', 'Changer le visuel, le titre, la date, le texte, la liste des pistes et le bouton de pré-enregistrement.' ),
 		array( 'Vidéos YouTube', 'videos', 'Modifier les titres, les miniatures et les liens des vidéos.' ),
-		array( 'Dates de concert', 'tour', 'Modifier les dates et le lien utilisé dans la rubrique et dans le pied de page.' ),
+		array( 'Dates de concert', 'tour', 'Modifier le texte et la destination du bouton dans la rubrique Dates. Le lien du pied de page se règle séparément.' ),
 		array( 'Boutique', 'store', 'Modifier le texte et le lien vers la boutique.' ),
 		array( 'Newsletter', 'newsletter', 'Modifier les textes de la newsletter.' ),
 		array( 'Contacts et réseaux sociaux', 'contacts', 'Modifier les coordonnées et les liens sociaux affichés sur le site.' ),
-		array( 'Pied de page', 'footer', 'Modifier les libellés et le texte de copyright.' ),
+		array( 'Pied de page', 'footer', 'Modifier les textes et destinations des liens Boutique, Tour Dates et Contact (URL ou ancre comme #dates).' ),
 	);
 	echo '<div class="wrap"><h1>Bienvenue dans l’administration de KLONE</h1><p>Les réglages du site se trouvent dans « Modifier le site ». Les pages et les articles restent modifiables depuis l’éditeur WordPress.</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=klone-content' ) ) . '">Ouvrir les réglages KLONE</a></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:1100px">';
 	foreach ( $cards as $card ) {

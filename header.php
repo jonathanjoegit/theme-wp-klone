@@ -27,10 +27,12 @@
 			if ( ! klone_enabled( 'show_' . $slug, true ) || ! isset( $navigation[ $slug ] ) ) { continue; }
 			$item = $navigation[ $slug ];
 			$label = klone_option( $item[0], $item[1] );
-			$url = 'store' === $slug ? klone_option( $item[2], $item[3] ) : klone_link_option( $item[2], $item[3] );
+			$raw_url = klone_option( $item[2], $item[3] );
+			$url = klone_link_option( $item[2], $item[3] );
+			$is_external = klone_link_is_external( $raw_url );
 			if ( '' === $label || '' === $url ) { continue; }
 		?>
-		<a href="<?php echo esc_url( $url ); ?>"<?php if ( 'store' === $slug ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html( $label ); ?></a>
+		<a href="<?php echo esc_url( $url ); ?>"<?php if ( $is_external ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html( $label ); ?></a>
 		<?php endforeach; ?>
 		<div class="mobile-social" role="group" aria-label="Social media"><?php klone_social_links( 'mobile' ); ?></div>
 	</nav>

@@ -19,11 +19,11 @@ $klone_home_sections = array();
 		<p class="hero-date"><?php echo esc_html( klone_option( 'hero_date', 'March 12, 2027 · V2 Records' ) ); ?></p>
 		<div class="hero-actions">
 			<a class="button" href="<?php echo esc_url( klone_link_option( 'hero_music_url', '#music' ) ); ?>"><?php echo esc_html( klone_option( 'hero_music_label', 'Discover the album' ) ); ?></a>
-			<a class="button button-presave" href="<?php echo esc_url( klone_option( 'presave_url', 'https://orcd.co/the-moon-is-witness-klone' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( klone_option( 'presave_label', 'Pre-save the new album' ) ); ?> ↗</a>
-			<a class="button button-outline" href="<?php echo esc_url( klone_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( klone_option( 'hero_store_label', 'Music & merch' ) ); ?> ↗</a>
+			<a class="button button-presave" href="<?php echo esc_url( klone_link_option( 'presave_url', 'https://orcd.co/the-moon-is-witness-klone' ) ); ?>"<?php if ( klone_link_is_external( klone_option( 'presave_url', 'https://orcd.co/the-moon-is-witness-klone' ) ) ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html( klone_option( 'presave_label', 'Pre-save the new album' ) ); ?> ↗</a>
+			<a class="button button-outline" href="<?php echo esc_url( klone_link_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ); ?>"<?php if ( klone_link_is_external( klone_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ) ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html( klone_option( 'hero_store_label', 'Music & merch' ) ); ?> ↗</a>
 		</div>
 	</div>
-	<a class="scroll-cue" href="#music"><?php echo esc_html( klone_option( 'hero_scroll_label', 'Explore' ) ); ?> ↓</a>
+	<a class="scroll-cue" href="<?php echo esc_url( klone_link_option( 'hero_scroll_url', '#music' ) ); ?>"><?php echo esc_html( klone_option( 'hero_scroll_label', 'Explore' ) ); ?> ↓</a>
 </section><?php $klone_home_sections['hero'] = ob_get_clean(); endif; ?>
 
 <?php if ( klone_enabled( 'show_music', true ) ) : ob_start(); ?>
@@ -60,18 +60,18 @@ $klone_home_sections = array();
 		?>
 		<?php if ( $embed_html ) : ?><div class="video-embed"><div class="video-embed-frame"><?php echo $embed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Admin/editor-provided YouTube embed code. ?></div><div class="video-info-static"><small><?php echo esc_html( $label ); ?></small><h3><?php echo esc_html( $title ); ?></h3></div></div>
 		<?php elseif ( $youtube_id ) : ?><div class="video-embed"><div class="video-embed-frame"><?php echo klone_youtube_iframe( $youtube_id, $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Constructed iframe from a validated YouTube video ID. ?></div><div class="video-info-static"><small><?php echo esc_html( $label ); ?></small><h3><?php echo esc_html( $title ); ?></h3></div></div>
-		<?php else : ?><a class="video-card" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer"><img src="<?php echo esc_url( $image ); ?>" alt="" loading="lazy"><span class="play-icon" aria-hidden="true">▶</span><span class="video-info"><small><?php echo esc_html( $label ); ?></small><h3><?php echo esc_html( $title ); ?></h3></span></a><?php endif; ?>
+		<?php else : ?><a class="video-card" href="<?php echo esc_url( klone_link_option( "video_{$i}_url", $video_defaults[ $i ][2] ) ); ?>"<?php if ( klone_link_is_external( $url ) ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><img src="<?php echo esc_url( $image ); ?>" alt="" loading="lazy"><span class="play-icon" aria-hidden="true">▶</span><span class="video-info"><small><?php echo esc_html( $label ); ?></small><h3><?php echo esc_html( $title ); ?></h3></span></a><?php endif; ?>
 		<?php endfor; ?>
 	</div><p class="notice"><?php echo esc_html( klone_option( 'videos_note', 'Update video titles, labels, thumbnails and YouTube links here.' ) ); ?></p>
 </div></section>
 <?php $klone_home_sections['videos'] = ob_get_clean(); endif; ?>
 
 <?php if ( klone_enabled( 'show_tour', true ) ) : ob_start(); ?>
-<section class="section tour-section" id="tour"><div class="wrap tour-inner">
+<section class="section tour-section" id="tour"><div class="wrap tour-inner"><span id="dates" class="anchor-alias" aria-hidden="true"></span>
 	<div><p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'tour', 'tour_eyebrow', '03 / On the road' ) ); ?></p><h2><?php echo esc_html( klone_option( 'tour_heading', 'Tour Dates' ) ); ?></h2><p><?php echo esc_html( klone_option( 'tour_intro', 'Upcoming shows, cities and ticket information.' ) ); ?></p></div>
 	<div class="tour-status"><strong><?php echo esc_html( klone_option( 'tour_status', '2026 / 2027 — SHOW ANNOUNCEMENTS COMING SOON' ) ); ?></strong><p><?php echo esc_html( klone_option( 'tour_description', 'Confirmed concerts and official ticket links will appear here once the touring schedule is validated.' ) ); ?></p>
 		<?php $songkick_html = klone_songkick_markup( klone_option( 'tour_embed_html', '' ) ); if ( $songkick_html ) : ?><div class="tour-embed"><?php echo $songkick_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Admin/editor-provided Songkick widget code with the dark palette enforced. ?></div><?php endif; ?>
-		<a class="button button-outline" href="<?php echo esc_url( klone_option( 'tour_url', 'https://www.songkick.com/artists/487951-klone' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( klone_option( 'tour_button', 'Get tour updates' ) ); ?> ↗</a>
+		<a class="button button-outline" href="<?php echo esc_url( klone_link_option( 'tour_url', 'https://www.songkick.com/artists/487951-klone' ) ); ?>"<?php if ( klone_link_is_external( klone_option( 'tour_url', 'https://www.songkick.com/artists/487951-klone' ) ) ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html( klone_option( 'tour_button', 'Get tour updates' ) ); ?> ↗</a>
 	</div>
 </div></section>
 <?php $klone_home_sections['tour'] = ob_get_clean(); endif; ?>
@@ -79,7 +79,7 @@ $klone_home_sections = array();
 <?php if ( klone_enabled( 'show_store', true ) ) : ob_start(); ?>
 <section class="section store-section" id="store"><div class="wrap store-inner">
 	<div><p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'store', 'store_eyebrow', '04 / Official merch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'store_heading', 'Store' ) ); ?></h2><p><?php echo esc_html( klone_option( 'store_description', 'Records, vinyl and official KLONE apparel.' ) ); ?></p></div>
-	<a class="button" href="<?php echo esc_url( klone_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( klone_option( 'store_button', 'Visit the store' ) ); ?> ↗</a>
+	<a class="button" href="<?php echo esc_url( klone_link_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ); ?>"<?php if ( klone_link_is_external( klone_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ) ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html( klone_option( 'store_button', 'Visit the store' ) ); ?> ↗</a>
 </div></section>
 <?php $klone_home_sections['store'] = ob_get_clean(); endif; ?>
 
