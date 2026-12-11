@@ -8,8 +8,9 @@ if ( ! $hero_image ) { $hero_image = $assets . 'album.jpg'; }
 $album_image = klone_option( 'album_image', $assets . 'album.jpg' );
 if ( ! $album_image ) { $album_image = $assets . 'album.jpg'; }
 $tracks = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', klone_option( 'album_tracks', "Emergence\nWavering\nUnchained\nMirage\nThe Guardian Of Your Sun\nMoonlight\nSeeds Of Silence\nMolt\nLost Horizon" ) ) ) );
+$klone_home_sections = array();
 ?>
-<?php if ( klone_enabled( 'show_hero' ) ) : ?><section class="hero" id="home">
+<?php if ( klone_enabled( 'show_hero', true ) ) : ob_start(); ?><section class="hero" id="home">
 	<div class="hero-backdrop" aria-hidden="true" style="background-image:linear-gradient(180deg,#080b10b5 0%,#080b1033 36%,#050911e8 100%),url('<?php echo esc_url( $hero_image ); ?>')"></div>
 	<div class="hero-content">
 		<img class="hero-logo" src="<?php echo esc_url( $logo ); ?>" alt="KLONE">
@@ -23,11 +24,11 @@ $tracks = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', klone_opt
 		</div>
 	</div>
 	<a class="scroll-cue" href="#music"><?php echo esc_html( klone_option( 'hero_scroll_label', 'Explore' ) ); ?> ↓</a>
-</section><?php endif; ?>
+</section><?php $klone_home_sections['hero'] = ob_get_clean(); endif; ?>
 
-<?php if ( klone_enabled( 'show_music' ) ) : ?>
+<?php if ( klone_enabled( 'show_music', true ) ) : ob_start(); ?>
 <section class="section music-section" id="music"><div class="wrap">
-	<p class="eyebrow"><?php echo esc_html( klone_option( 'album_eyebrow', '01 / The new record' ) ); ?></p><h2><?php echo esc_html( klone_option( 'album_heading', 'Music' ) ); ?></h2>
+	<p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'music', 'album_eyebrow', '01 / The new record' ) ); ?></p><h2><?php echo esc_html( klone_option( 'album_heading', 'Music' ) ); ?></h2>
 	<div class="music-layout"><img class="album-art" src="<?php echo esc_url( $album_image ); ?>" alt="<?php echo esc_attr( klone_option( 'album_title', 'The Moon Is Witness' ) ); ?> album artwork">
 			<div class="section-copy"><div class="release-label"><?php echo esc_html( klone_option( 'album_release', '12 March 2027 · V2 Records' ) ); ?></div>
 			<h3><?php echo esc_html( klone_option( 'album_title', 'The Moon Is Witness' ) ); ?></h3>
@@ -37,11 +38,11 @@ $tracks = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', klone_opt
 		</div>
 	</div>
 </div></section>
-<?php endif; ?>
+<?php $klone_home_sections['music'] = ob_get_clean(); endif; ?>
 
-<?php if ( klone_enabled( 'show_videos' ) ) : ?>
+<?php if ( klone_enabled( 'show_videos', true ) ) : ob_start(); ?>
 <section class="section video-section" id="videos"><div class="wrap">
-	<header class="section-head"><div><p class="eyebrow"><?php echo esc_html( klone_option( 'videos_eyebrow', '02 / Watch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'videos_heading', 'Videos' ) ); ?></h2></div><p><?php echo esc_html( klone_option( 'videos_intro', 'Official music videos, visualizers and live performances.' ) ); ?></p></header>
+	<header class="section-head"><div><p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'videos', 'videos_eyebrow', '02 / Watch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'videos_heading', 'Videos' ) ); ?></h2></div><p><?php echo esc_html( klone_option( 'videos_intro', 'Official music videos, visualizers and live performances.' ) ); ?></p></header>
 	<div class="videos-grid">
 		<?php for ( $i = 1; $i <= 3; $i++ ) :
 			$video_defaults = array(
@@ -63,37 +64,37 @@ $tracks = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', klone_opt
 		<?php endfor; ?>
 	</div><p class="notice"><?php echo esc_html( klone_option( 'videos_note', 'Update video titles, labels, thumbnails and YouTube links here.' ) ); ?></p>
 </div></section>
-<?php endif; ?>
+<?php $klone_home_sections['videos'] = ob_get_clean(); endif; ?>
 
-<?php if ( klone_enabled( 'show_tour' ) ) : ?>
+<?php if ( klone_enabled( 'show_tour', true ) ) : ob_start(); ?>
 <section class="section tour-section" id="tour"><div class="wrap tour-inner">
-	<div><p class="eyebrow"><?php echo esc_html( klone_option( 'tour_eyebrow', '03 / On the road' ) ); ?></p><h2><?php echo esc_html( klone_option( 'tour_heading', 'Tour Dates' ) ); ?></h2><p><?php echo esc_html( klone_option( 'tour_intro', 'Upcoming shows, cities and ticket information.' ) ); ?></p></div>
+	<div><p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'tour', 'tour_eyebrow', '03 / On the road' ) ); ?></p><h2><?php echo esc_html( klone_option( 'tour_heading', 'Tour Dates' ) ); ?></h2><p><?php echo esc_html( klone_option( 'tour_intro', 'Upcoming shows, cities and ticket information.' ) ); ?></p></div>
 	<div class="tour-status"><strong><?php echo esc_html( klone_option( 'tour_status', '2026 / 2027 — SHOW ANNOUNCEMENTS COMING SOON' ) ); ?></strong><p><?php echo esc_html( klone_option( 'tour_description', 'Confirmed concerts and official ticket links will appear here once the touring schedule is validated.' ) ); ?></p>
 		<?php $songkick_html = klone_songkick_markup( klone_option( 'tour_embed_html', '' ) ); if ( $songkick_html ) : ?><div class="tour-embed"><?php echo $songkick_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Admin/editor-provided Songkick widget code with the dark palette enforced. ?></div><?php endif; ?>
 		<a class="button button-outline" href="<?php echo esc_url( klone_option( 'tour_url', 'https://www.songkick.com/artists/487951-klone' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( klone_option( 'tour_button', 'Get tour updates' ) ); ?> ↗</a>
 	</div>
 </div></section>
-<?php endif; ?>
+<?php $klone_home_sections['tour'] = ob_get_clean(); endif; ?>
 
-<?php if ( klone_enabled( 'show_store' ) ) : ?>
+<?php if ( klone_enabled( 'show_store', true ) ) : ob_start(); ?>
 <section class="section store-section" id="store"><div class="wrap store-inner">
-	<div><p class="eyebrow"><?php echo esc_html( klone_option( 'store_eyebrow', '04 / Official merch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'store_heading', 'Store' ) ); ?></h2><p><?php echo esc_html( klone_option( 'store_description', 'Records, vinyl and official KLONE apparel.' ) ); ?></p></div>
+	<div><p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'store', 'store_eyebrow', '04 / Official merch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'store_heading', 'Store' ) ); ?></h2><p><?php echo esc_html( klone_option( 'store_description', 'Records, vinyl and official KLONE apparel.' ) ); ?></p></div>
 	<a class="button" href="<?php echo esc_url( klone_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( klone_option( 'store_button', 'Visit the store' ) ); ?> ↗</a>
 </div></section>
-<?php endif; ?>
+<?php $klone_home_sections['store'] = ob_get_clean(); endif; ?>
 
-<?php if ( klone_enabled( 'show_newsletter' ) ) : ?>
+<?php if ( klone_enabled( 'show_newsletter', true ) ) : ob_start(); ?>
 <section class="section subscribe" id="newsletter"><div class="wrap">
-	<p class="eyebrow"><?php echo esc_html( klone_option( 'newsletter_eyebrow', '05 / Stay in touch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'newsletter_heading', 'Subscribe' ) ); ?></h2>
+	<p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'newsletter', 'newsletter_eyebrow', '05 / Stay in touch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'newsletter_heading', 'Subscribe' ) ); ?></h2>
 	<p><?php echo esc_html( klone_option( 'newsletter_description', 'New music. Videos. Tour dates. Merch drops. Straight to your inbox.' ) ); ?></p>
 	<p class="newsletter-note"><?php echo esc_html( klone_option( 'newsletter_note', 'Demo form: no addresses are collected. To launch, connect a mailing list provider, privacy policy and subscription consent.' ) ); ?></p>
 	<?php $newsletter_html = klone_option( 'newsletter_embed_html', '' ); if ( $newsletter_html ) : ?><div class="newsletter-embed"><?php echo $newsletter_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Admin/editor-provided newsletter form code. ?></div><?php endif; ?>
 </div></section>
-<?php endif; ?>
+<?php $klone_home_sections['newsletter'] = ob_get_clean(); endif; ?>
 
-<?php if ( klone_enabled( 'show_contact' ) ) : ?>
+<?php if ( klone_enabled( 'show_contact', true ) ) : ob_start(); ?>
 <section class="section contact-section" id="contact"><div class="wrap">
-	<header class="section-head"><div><p class="eyebrow"><?php echo esc_html( klone_option( 'contact_eyebrow', '06 / Get in touch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'contact_heading', 'Contact' ) ); ?></h2></div><div class="contact-social"><?php klone_social_links( 'contact' ); ?></div></header>
+	<header class="section-head"><div><p class="eyebrow"><?php echo esc_html( klone_section_eyebrow( 'contact', 'contact_eyebrow', '06 / Get in touch' ) ); ?></p><h2><?php echo esc_html( klone_option( 'contact_heading', 'Contact' ) ); ?></h2></div><div class="contact-social"><?php klone_social_links( 'contact' ); ?></div></header>
 	<div class="contacts-grid">
 	<?php for ( $i = 1; $i <= 4; $i++ ) :
 		$contact_defaults = array(
@@ -107,9 +108,15 @@ $tracks = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', klone_opt
 		$description = klone_option( "contact_{$i}_description", $contact_defaults[ $i ][2] );
 		$email = klone_option( "contact_{$i}_email", $contact_defaults[ $i ][3] );
 	?>
-	<article class="contact-card"><small><?php echo esc_html( $role ); ?></small><h3><?php echo esc_html( $name ); ?></h3><p><?php echo esc_html( $description ); ?></p><?php if ( is_email( $email ) ) : ?><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a><?php else : ?><span><?php echo esc_html( $email ); ?></span><?php endif; ?></article>
+	<article class="contact-card"><small><?php echo esc_html( $role ); ?></small><h3><?php echo esc_html( $name ); ?></h3><p><?php echo esc_html( $description ); ?></p><?php if ( is_email( $email ) ) : ?><a href="<?php echo esc_url( 'mailto:' . $email ); ?>"><?php echo esc_html( $email ); ?></a><?php else : ?><span><?php echo esc_html( $email ); ?></span><?php endif; ?></article>
 	<?php endfor; ?>
 	</div>
 </div></section>
-<?php endif; ?>
+<?php $klone_home_sections['contact'] = ob_get_clean(); endif; ?>
+<?php
+if ( isset( $klone_home_sections['hero'] ) ) { echo $klone_home_sections['hero']; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML generated by this template; dynamic values are escaped at output.
+foreach ( klone_home_section_order() as $section_slug ) {
+	if ( isset( $klone_home_sections[ $section_slug ] ) ) { echo $klone_home_sections[ $section_slug ]; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML generated by this template; dynamic values are escaped at output.
+}
+?>
 <?php get_footer(); ?>

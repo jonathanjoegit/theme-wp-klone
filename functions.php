@@ -14,7 +14,8 @@ add_action( 'after_setup_theme', function () {
 
 add_action( 'wp_enqueue_scripts', function () {
 	$version = wp_get_theme()->get( 'Version' );
-	wp_enqueue_style( 'klone-theme', get_stylesheet_uri(), array(), $version );
+	wp_enqueue_style( 'klone-fonts', 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap', array(), null );
+	wp_enqueue_style( 'klone-theme', get_stylesheet_uri(), array( 'klone-fonts' ), $version );
 	wp_enqueue_script( 'klone-theme', get_template_directory_uri() . '/assets/js/app.js', array(), $version, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 } );
 
@@ -26,6 +27,46 @@ function klone_option( $key, $default = '' ) {
 function klone_enabled( $key, $default = true ) {
 	return (bool) get_theme_mod( 'klone_' . $key, $default );
 }
+
+/** Sections controlled from the single homepage structure screen. */
+function klone_home_section_labels() {
+	return array(
+		'music' => 'Music',
+		'videos' => 'Videos',
+		'tour' => 'Tour Dates',
+		'store' => 'Store',
+		'newsletter' => 'Newsletter',
+		'contact' => 'Contact',
+	);
+}
+
+/** Return the saved section order, keeping newly added sections at the end. */
+function klone_home_section_order() {
+	$labels = klone_home_section_labels();
+	$raw = get_theme_mod( 'klone_section_order', null );
+	$saved = is_string( $raw ) ? json_decode( $raw, true ) : array();
+	$order = array();
+	if ( is_array( $saved ) ) {
+		foreach ( $saved as $slug ) {
+			if ( is_string( $slug ) && isset( $labels[ $slug ] ) && ! in_array( $slug, $order, true ) ) { $order[] = $slug; }
+		}
+	}
+	return array_merge( $order, array_values( array_diff( array_keys( $labels ), $order ) ) );
+}
+
+/** Keep numbered section eyebrows aligned with visible sections after reordering. */
+function klone_section_eyebrow( $slug, $key, $default ) {
+	$text = klone_option( $key, $default );
+	if ( ! preg_match( '/^\s*\d+\s*\/\s*/', $text ) ) { return $text; }
+	$number = 0;
+	foreach ( klone_home_section_order() as $ordered_slug ) {
+		if ( ! klone_enabled( 'show_' . $ordered_slug, true ) ) { continue; }
+		$number++;
+		if ( $slug === $ordered_slug ) { break; }
+	}
+	return preg_replace( '/^\s*\d+\s*\/\s*/', sprintf( '%02d / ', $number ), $text, 1 );
+}
+
 function klone_link_option( $key, $default = '' ) {
 	$url = klone_option( $key, $default );
 	if ( '' === $url ) { return ''; }
@@ -81,11 +122,11 @@ function klone_social_links( $context = 'header' ) {
 		'instagram' => array( 'Instagram', 'https://www.instagram.com/', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>' ),
 		'spotify' => array( 'Spotify', 'https://open.spotify.com/search/KLONE', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M5.5 9c4.5-1.4 9.7-.8 13.3 1.3M6.5 12c3.7-1.1 8-.6 11 1.1M7.3 15c2.8-.8 5.9-.4 8.2.8" fill="none" stroke="#07120b" stroke-width="1.6" stroke-linecap="round"/></svg>' ),
 		'youtube' => array( 'YouTube', 'https://www.youtube.com/@KLONEBAND', '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f00" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path fill="#fff" d="m9.6 15.6 6.2-3.6-6.2-3.6z"/></svg>' ),
-		'tiktok' => array( 'TikTok', '#', '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25f4ee" d="M19.6 7.1a6.8 6.8 0 0 1-4.1-1.4v9.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.3 2.3 1.8 4.1 4.1 4.5z"/><path fill="#fe2c55" d="M18.1 8.6a6.7 6.7 0 0 1-2.6-1.1v8.7a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V4.9h3.2c.3 1.8 1.2 3 2.6 3.7z"/><path fill="#fff" d="M17.9 7.2a6.7 6.7 0 0 1-2.4-3.1h-2.3v11.4a2.9 2.9 0 1 1-2.9-2.9c.4 0 .8.1 1.1.2V9.5a6.1 6.1 0 1 0 5 6V8.8c.8.5 1.7.8 2.7.9V7.3z"/></svg>' ),
+		'tiktok' => array( 'TikTok', '', '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25f4ee" d="M19.6 7.1a6.8 6.8 0 0 1-4.1-1.4v9.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.3 2.3 1.8 4.1 4.1 4.5z"/><path fill="#fe2c55" d="M18.1 8.6a6.7 6.7 0 0 1-2.6-1.1v8.7a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V4.9h3.2c.3 1.8 1.2 3 2.6 3.7z"/><path fill="#fff" d="M17.9 7.2a6.7 6.7 0 0 1-2.4-3.1h-2.3v11.4a2.9 2.9 0 1 1-2.9-2.9c.4 0 .8.1 1.1.2V9.5a6.1 6.1 0 1 0 5 6V8.8c.8.5 1.7.8 2.7.9V7.3z"/></svg>' ),
 	);
 	foreach ( $networks as $key => $network ) {
 		$url = klone_option( 'social_' . $key, $network[1] );
-		if ( ! klone_enabled( 'social_' . $key . '_show', true ) || '' === $url ) { continue; }
+		if ( ! klone_enabled( 'social_' . $key . '_show', true ) || '' === $url || '#' === trim( $url ) ) { continue; }
 		printf( '<a class="social-icon social-%1$s" href="%2$s" target="_blank" rel="noopener noreferrer" aria-label="%3$s" title="%3$s">%4$s</a>', esc_attr( $key ), esc_url( $url ), esc_attr( $network[0] ), $network[2] );
 	}
 }
@@ -104,9 +145,12 @@ add_action( 'after_switch_theme', function () {
 // Recheck on admin requests as well: upgrades do not always fire after_switch_theme.
 add_action( 'admin_init', function () {
 	$wp_roles = wp_roles();
-	foreach ( $wp_roles->role_objects as $role ) {
-		if ( $role->has_cap( 'edit_pages' ) && ! $role->has_cap( 'edit_klo_site_content' ) ) {
+	$editable_roles = array( 'editor', 'administrator' );
+	foreach ( $wp_roles->role_objects as $role_name => $role ) {
+		if ( in_array( $role_name, $editable_roles, true ) && ! $role->has_cap( 'edit_klo_site_content' ) ) {
 			$role->add_cap( 'edit_klo_site_content' );
+		} elseif ( ! in_array( $role_name, $editable_roles, true ) && $role->has_cap( 'edit_klo_site_content' ) ) {
+			$role->remove_cap( 'edit_klo_site_content' );
 		}
 	}
 } );
@@ -140,13 +184,6 @@ function klone_content_fields() {
 			'nav_store' => array( 'Menu : boutique (lien direct vers le store)', 'text', 'Store' ),
 			'nav_newsletter' => array( 'Menu : newsletter', 'text', 'Newsletter' ), 'nav_newsletter_url' => array( 'Menu : destination newsletter', 'url', '#newsletter' ),
 			'nav_contact' => array( 'Menu : contact', 'text', 'Contact' ), 'nav_contact_url' => array( 'Menu : destination contact', 'url', '#contact' ),
-			'show_hero' => array( 'Afficher la section d’accueil', 'checkbox', true ),
-			'show_music' => array( 'Afficher la section musique', 'checkbox', true ),
-			'show_videos' => array( 'Afficher la section vidéos', 'checkbox', true ),
-			'show_tour' => array( 'Afficher la section dates', 'checkbox', true ),
-			'show_store' => array( 'Afficher la section boutique', 'checkbox', true ),
-			'show_newsletter' => array( 'Afficher la section newsletter', 'checkbox', true ),
-			'show_contact' => array( 'Afficher la section contact', 'checkbox', true ),
 		) ),
 		'album' => array( 'Album', array(
 			'album_eyebrow' => array( 'Petit titre', 'text', '01 / The new record' ),
@@ -191,7 +228,7 @@ function klone_content_fields() {
 			'social_instagram_show' => array( 'Afficher Instagram', 'checkbox', true ), 'social_instagram' => array( 'Instagram URL', 'url', 'https://www.instagram.com/' ),
 			'social_spotify_show' => array( 'Afficher Spotify', 'checkbox', true ), 'social_spotify' => array( 'Spotify URL', 'url', 'https://open.spotify.com/search/KLONE' ),
 			'social_youtube_show' => array( 'Afficher YouTube', 'checkbox', true ), 'social_youtube' => array( 'YouTube URL', 'url', 'https://www.youtube.com/@KLONEBAND' ),
-			'social_tiktok_show' => array( 'Afficher TikTok', 'checkbox', true ), 'social_tiktok' => array( 'TikTok URL', 'url', '#' ),
+			'social_tiktok_show' => array( 'Afficher TikTok', 'checkbox', true ), 'social_tiktok' => array( 'TikTok URL', 'url', '' ),
 		) ),
 		'footer' => array( 'Pied de page', array(
 			'footer_copy' => array( 'Texte de copyright (l’année reste automatique)', 'text', 'KLONE · Official website concept' ),
@@ -210,18 +247,75 @@ add_action( 'customize_register', function ( $customize ) {
 		foreach ( $section[1] as $key => $field ) {
 			$type = $field[1];
 			$sanitize = 'html' === $type ? 'klone_sanitize_embed_markup' : ( 'url' === $type || 'image' === $type ? 'esc_url_raw' : ( 'checkbox' === $type ? 'rest_sanitize_boolean' : ( 'textarea' === $type ? 'sanitize_textarea_field' : 'sanitize_text_field' ) ) );
-			$customize->add_setting( 'klone_' . $key, array( 'default' => $field[2], 'capability' => 'edit_klo_site_content', 'sanitize_callback' => $sanitize ) );
+			$capability = 'html' === $type ? 'unfiltered_html' : 'edit_klo_site_content';
+			$customize->add_setting( 'klone_' . $key, array( 'default' => $field[2], 'capability' => $capability, 'sanitize_callback' => $sanitize ) );
 			$control_type = 'html' === $type ? 'textarea' : $type;
-			$customize->add_control( 'klone_' . $key, array( 'label' => $field[0], 'section' => 'klone_' . $section_id, 'type' => $control_type, 'capability' => 'edit_klo_site_content' ) );
+			$customize->add_control( 'klone_' . $key, array( 'label' => $field[0], 'section' => 'klone_' . $section_id, 'type' => $control_type, 'capability' => $capability ) );
 		}
 	}
 } );
 
 add_action( 'admin_menu', function () {
 	add_menu_page( 'Guide KLONE', 'Guide du site', 'edit_posts', 'klone-guide', 'klone_admin_guide', 'dashicons-welcome-learn-more', 4 );
+	add_submenu_page( 'klone-guide', 'Sections et ordre', 'Sections et ordre', 'edit_klo_site_content', 'klone-structure', 'klone_home_structure_page' );
 	add_submenu_page( 'klone-guide', 'Modifier le site KLONE', 'Modifier le site', 'edit_klo_site_content', 'klone-content', 'klone_site_settings_page' );
 	add_submenu_page( 'klone-guide', 'Personnaliser le site KLONE', 'Aperçu personnalisé', 'edit_klo_site_content', 'klone-customizer', 'klone_open_customizer' );
 } );
+
+add_action( 'admin_post_klone_save_home_structure', 'klone_save_home_structure' );
+function klone_save_home_structure() {
+	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.', 403 ); }
+	check_admin_referer( 'klone_save_home_structure' );
+	$labels = klone_home_section_labels();
+	$raw_order = isset( $_POST['klone_section_order'] ) && is_string( $_POST['klone_section_order'] ) ? wp_unslash( $_POST['klone_section_order'] ) : '[]';
+	$requested = json_decode( $raw_order, true );
+	$order = array();
+	if ( is_array( $requested ) ) {
+		foreach ( $requested as $slug ) {
+			if ( is_string( $slug ) && isset( $labels[ $slug ] ) && ! in_array( $slug, $order, true ) ) { $order[] = $slug; }
+		}
+	}
+	$order = array_merge( $order, array_values( array_diff( array_keys( $labels ), $order ) ) );
+	set_theme_mod( 'klone_section_order', wp_json_encode( $order ) );
+
+	$visibility = isset( $_POST['klone_section_visibility'] ) && is_array( $_POST['klone_section_visibility'] ) ? wp_unslash( $_POST['klone_section_visibility'] ) : array();
+	foreach ( array_merge( array( 'hero' ), array_keys( $labels ) ) as $slug ) {
+		$value = isset( $visibility[ $slug ] ) && is_scalar( $visibility[ $slug ] ) && '1' === (string) $visibility[ $slug ] ? 1 : 0;
+		set_theme_mod( 'klone_show_' . $slug, $value );
+	}
+	wp_safe_redirect( add_query_arg( array( 'page' => 'klone-structure', 'updated' => '1' ), admin_url( 'admin.php' ) ) );
+	exit;
+}
+
+function klone_home_structure_page() {
+	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.', 403 ); }
+	$labels = klone_home_section_labels();
+	$order = klone_home_section_order();
+	?>
+	<div class="wrap">
+		<h1>Sections et ordre de la page d’accueil</h1>
+		<p>Choisissez les sections visibles et leur ordre. Le bandeau d’accueil reste en haut ; les liens du menu suivent l’ordre des sections.</p>
+		<?php if ( isset( $_GET['updated'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['updated'] ) ) ) : ?><div class="notice notice-success is-dismissible"><p>La structure de la page d’accueil a été enregistrée.</p></div><?php endif; ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="klone-home-structure-form">
+			<input type="hidden" name="action" value="klone_save_home_structure">
+			<?php wp_nonce_field( 'klone_save_home_structure' ); ?>
+			<input type="hidden" name="klone_section_order" id="klone-section-order" value="<?php echo esc_attr( wp_json_encode( $order ) ); ?>">
+			<table class="widefat striped" style="max-width:850px;margin-top:18px"><thead><tr><th scope="col">Afficher</th><th scope="col">Section</th><th scope="col">Ordre</th></tr></thead><tbody data-klone-section-list>
+			<tr><td><label><input type="checkbox" name="klone_section_visibility[hero]" value="1" <?php checked( klone_enabled( 'show_hero', true ) ); ?>> <span class="screen-reader-text">Afficher le bandeau d’accueil</span></label></td><th scope="row">Accueil (bandeau, reste en haut)</th><td>Fixe</td></tr>
+				<?php foreach ( $order as $index => $slug ) : ?>
+				<tr data-klone-section-row data-slug="<?php echo esc_attr( $slug ); ?>">
+					<td><label><input type="checkbox" name="klone_section_visibility[<?php echo esc_attr( $slug ); ?>]" value="1" <?php checked( klone_enabled( 'show_' . $slug, true ) ); ?>> <span class="screen-reader-text">Afficher <?php echo esc_html( $labels[ $slug ] ); ?></span></label></td>
+					<th scope="row"><?php echo esc_html( $labels[ $slug ] ); ?></th>
+					<td><button type="button" class="button" data-klone-move="up" aria-label="Monter <?php echo esc_attr( $labels[ $slug ] ); ?>" <?php disabled( 0 === $index ); ?>>Monter ↑</button> <button type="button" class="button" data-klone-move="down" aria-label="Descendre <?php echo esc_attr( $labels[ $slug ] ); ?>" <?php disabled( $index === count( $order ) - 1 ); ?>>Descendre ↓</button></td>
+				</tr>
+				<?php endforeach; ?>
+			</tbody></table>
+			<p id="klone-section-order-status" class="description" role="status" aria-live="polite" aria-atomic="true"></p>
+			<?php submit_button( 'Enregistrer la structure' ); ?>
+		</form>
+	</div>
+	<?php
+}
 
 function klone_open_customizer() {
 	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.' ); }
@@ -236,6 +330,7 @@ function klone_save_site_content() {
 	foreach ( klone_content_fields() as $section ) {
 		foreach ( $section[1] as $key => $field ) {
 			$type = $field[1];
+			if ( 'html' === $type && ! current_user_can( 'unfiltered_html' ) ) { continue; }
 			if ( 'checkbox' === $type ) {
 				$value = isset( $posted[ $key ] ) ? 1 : 0;
 			} elseif ( isset( $posted[ $key ] ) && is_scalar( $posted[ $key ] ) ) {
@@ -262,7 +357,7 @@ function klone_site_settings_page() {
 	<div class="wrap">
 		<h1>Modifier le site KLONE</h1>
 		<p>Modifie les textes, images et liens ci-dessous, puis clique sur « Enregistrer ». Les changements s’appliquent aussi à l’aperçu personnalisé.</p>
-		<?php if ( isset( $_GET['updated'] ) ) : ?><div class="notice notice-success is-dismissible"><p>Les réglages du site ont été enregistrés.</p></div><?php endif; ?>
+		<?php if ( isset( $_GET['updated'] ) && is_string( $_GET['updated'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['updated'] ) ) ) : ?><div class="notice notice-success is-dismissible"><p>Les réglages du site ont été enregistrés.</p></div><?php endif; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="klone_save_site_content">
 			<?php wp_nonce_field( 'klone_save_site_content' ); ?>
@@ -279,6 +374,9 @@ function klone_site_settings_page() {
 						<label for="<?php echo esc_attr( $id ); ?>" style="display:block;font-weight:600;margin-bottom:6px"><?php echo esc_html( $field[0] ); ?></label>
 						<?php if ( 'checkbox' === $type ) : ?>
 							<input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="checkbox" value="1" <?php checked( (bool) $value ); ?>>
+						<?php elseif ( 'html' === $type && ! current_user_can( 'unfiltered_html' ) ) : ?>
+							<textarea id="<?php echo esc_attr( $id ); ?>" rows="9" class="large-text code" disabled><?php echo esc_textarea( (string) $value ); ?></textarea>
+							<p class="description">Le code intégré se modifie avec un compte autorisé à ajouter du HTML non filtré (généralement un administrateur).</p>
 						<?php elseif ( 'textarea' === $type || 'html' === $type ) : ?>
 							<textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="<?php echo 'html' === $type ? 9 : 4; ?>" class="large-text <?php echo 'html' === $type ? 'code' : ''; ?>"><?php echo esc_textarea( (string) $value ); ?></textarea>
 						<?php elseif ( 'image' === $type ) : ?>
@@ -300,15 +398,18 @@ function klone_site_settings_page() {
 }
 
 add_action( 'admin_enqueue_scripts', function () {
-	if ( empty( $_GET['page'] ) || 'klone-content' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) { return; }
-	wp_enqueue_media();
-	wp_enqueue_script( 'klone-admin', get_template_directory_uri() . '/assets/js/admin.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ), true );
+	$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	if ( 'klone-content' === $page ) { wp_enqueue_media(); }
+	if ( in_array( $page, array( 'klone-content', 'klone-structure' ), true ) ) {
+		wp_enqueue_script( 'klone-admin', get_template_directory_uri() . '/assets/js/admin.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ), true );
+	}
 } );
 
 function klone_admin_guide() {
 	if ( ! current_user_can( 'edit_posts' ) ) { return; }
 	$cards = array(
-		array( 'Identité, menu et sections', 'klone_branding', 'Modifier le logo, les textes de l’accueil, les libellés et liens du menu, et afficher ou masquer les sections.' ),
+		array( 'Sections et ordre', 'klone-structure', 'Choisir les sections visibles, leur ordre sur la page d’accueil et celui du menu.' ),
+		array( 'Identité et menu', 'klone_branding', 'Modifier le logo, les textes de l’accueil et les libellés et liens du menu.' ),
 		array( 'Album', 'klone_album', 'Changer le visuel, le titre, la date, le texte, la liste des pistes et le bouton de pré-enregistrement.' ),
 		array( 'Vidéos YouTube', 'klone_videos', 'Modifier les titres, les miniatures et les liens. Une URL de vidéo ou un code iframe crée un vrai lecteur intégré.' ),
 		array( 'Dates et boutique', 'klone_tour', 'Modifier le texte, le lien et le code HTML Songkick. La boutique est un lien direct vers Big Cartel.' ),
@@ -318,8 +419,8 @@ function klone_admin_guide() {
 	);
 	echo '<div class="wrap"><h1>Bienvenue dans l’administration de KLONE</h1><p>Les réglages du site se trouvent dans « Modifier le site ». Les pages et les articles restent modifiables depuis l’éditeur WordPress.</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=klone-content' ) ) . '">Ouvrir les réglages KLONE</a></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:1100px">';
 	foreach ( $cards as $card ) {
-		$url = admin_url( 'admin.php?page=klone-content#klone_' . $card[1] );
+		$url = 'klone-structure' === $card[1] ? admin_url( 'admin.php?page=klone-structure' ) : admin_url( 'admin.php?page=klone-content#klone_' . $card[1] );
 		printf( '<section style="background:#fff;border:1px solid #dcdcde;padding:20px"><h2 style="margin-top:0;font-size:18px"><a href="%1$s">%2$s →</a></h2><p>%3$s</p></section>', esc_url( $url ), esc_html( $card[0] ), esc_html( $card[2] ) );
 	}
-	echo '</div><p style="margin-top:24px">Le code HTML Songkick et le futur formulaire newsletter se modifient dans leurs rubriques. Les rôles Administrateur et Éditeur ont accès à ces réglages.</p></div>';
+	echo '</div><p style="margin-top:24px">Les rôles Administrateur et Éditeur peuvent modifier les textes, images et liens. Le code d’intégration HTML (Songkick, lecteur et newsletter) est réservé aux comptes autorisés par WordPress à ajouter du HTML non filtré, généralement les Administrateurs.</p></div>';
 }
