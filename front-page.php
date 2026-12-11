@@ -11,7 +11,7 @@ $tracks = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', klone_opt
 $klone_home_sections = array();
 ?>
 <?php if ( klone_enabled( 'show_hero', true ) ) : ob_start(); ?><section class="hero" id="home">
-	<div class="hero-backdrop" aria-hidden="true" style="background-image:linear-gradient(180deg,#080b10b5 0%,#080b1033 36%,#050911e8 100%),url('<?php echo esc_url( $hero_image ); ?>')"></div>
+	<div class="hero-backdrop" aria-hidden="true"><img src="<?php echo esc_url( $hero_image ); ?>" alt="" fetchpriority="high"><span></span></div>
 	<div class="hero-content">
 		<img class="hero-logo" src="<?php echo esc_url( $logo ); ?>" alt="KLONE">
 		<p class="hero-kicker"><?php echo esc_html( klone_option( 'hero_kicker', 'The new album' ) ); ?></p>

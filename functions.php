@@ -131,37 +131,9 @@ function klone_social_links( $context = 'header' ) {
 	}
 }
 
-add_filter( 'document_title_separator', function () { return '—'; } );
-add_filter( 'pre_get_document_title', function ( $title ) {
-	return is_front_page() ? 'KLONE — Official Website' : $title;
-}, 5 );
-
-// Keep the original theme's editor-friendly permission for changing site settings.
-add_action( 'after_switch_theme', function () {
-	foreach ( array( get_role( 'editor' ), get_role( 'administrator' ) ) as $role ) {
-		if ( $role && ! $role->has_cap( 'edit_klo_site_content' ) ) { $role->add_cap( 'edit_klo_site_content' ); }
-	}
-} );
-// Recheck on admin requests as well: upgrades do not always fire after_switch_theme.
-add_action( 'admin_init', function () {
-	$wp_roles = wp_roles();
-	$editable_roles = array( 'editor', 'administrator' );
-	foreach ( $wp_roles->role_objects as $role_name => $role ) {
-		if ( in_array( $role_name, $editable_roles, true ) && ! $role->has_cap( 'edit_klo_site_content' ) ) {
-			$role->add_cap( 'edit_klo_site_content' );
-		} elseif ( ! in_array( $role_name, $editable_roles, true ) && $role->has_cap( 'edit_klo_site_content' ) ) {
-			$role->remove_cap( 'edit_klo_site_content' );
-		}
-	}
-} );
-add_action( 'switch_theme', function () {
-	$wp_roles = wp_roles();
-	foreach ( $wp_roles->role_objects as $role ) {
-		if ( $role->has_cap( 'edit_klo_site_content' ) ) { $role->remove_cap( 'edit_klo_site_content' ); }
-	}
-} );
+// Editors and administrators can edit pages; reuse this core capability for theme settings.
 add_filter( 'map_meta_cap', function ( $caps, $cap, $user_id ) {
-	if ( 'customize' === $cap && user_can( $user_id, 'edit_klo_site_content' ) ) { return array( 'edit_klo_site_content' ); }
+	if ( 'customize' === $cap && user_can( $user_id, 'edit_pages' ) ) { return array( 'edit_pages' ); }
 	return $caps;
 }, 10, 3 );
 
@@ -253,15 +225,15 @@ function klone_field_type_label( $type ) {
 
 add_action( 'customize_register', function ( $customize ) {
 	$customize->add_panel( 'klone_content', array(
-		'title' => 'Contenu KLONE', 'priority' => 30, 'capability' => 'edit_klo_site_content',
+		'title' => 'Contenu KLONE', 'priority' => 30, 'capability' => 'edit_pages',
 	) );
 	$fields = klone_content_fields();
 	foreach ( $fields as $section_id => $section ) {
-		$customize->add_section( 'klone_' . $section_id, array( 'title' => $section[0], 'panel' => 'klone_content', 'capability' => 'edit_klo_site_content' ) );
+		$customize->add_section( 'klone_' . $section_id, array( 'title' => $section[0], 'panel' => 'klone_content', 'capability' => 'edit_pages' ) );
 		foreach ( $section[1] as $key => $field ) {
 			$type = $field[1];
 			$sanitize = 'html' === $type ? 'klone_sanitize_embed_markup' : ( 'url' === $type || 'image' === $type ? 'esc_url_raw' : ( 'checkbox' === $type ? 'rest_sanitize_boolean' : ( 'textarea' === $type ? 'sanitize_textarea_field' : 'sanitize_text_field' ) ) );
-			$capability = 'html' === $type ? 'unfiltered_html' : 'edit_klo_site_content';
+			$capability = 'html' === $type ? 'unfiltered_html' : 'edit_pages';
 			$customize->add_setting( 'klone_' . $key, array( 'default' => $field[2], 'capability' => $capability, 'sanitize_callback' => $sanitize ) );
 			$control_type = 'html' === $type ? 'textarea' : ( 'email_or_text' === $type ? 'text' : $type );
 			$customize->add_control( 'klone_' . $key, array( 'label' => $field[0], 'section' => 'klone_' . $section_id, 'type' => $control_type, 'capability' => $capability ) );
@@ -271,14 +243,14 @@ add_action( 'customize_register', function ( $customize ) {
 
 add_action( 'admin_menu', function () {
 	add_menu_page( 'Guide KLONE', 'Guide du site', 'edit_posts', 'klone-guide', 'klone_admin_guide', 'dashicons-welcome-learn-more', 4 );
-	add_submenu_page( 'klone-guide', 'Sections et ordre', 'Sections et ordre', 'edit_klo_site_content', 'klone-structure', 'klone_home_structure_page' );
-	add_submenu_page( 'klone-guide', 'Modifier le site KLONE', 'Modifier le site', 'edit_klo_site_content', 'klone-content', 'klone_site_settings_page' );
-	add_submenu_page( 'klone-guide', 'Personnaliser le site KLONE', 'Aperçu personnalisé', 'edit_klo_site_content', 'klone-customizer', 'klone_open_customizer' );
+	add_submenu_page( 'klone-guide', 'Sections et ordre', 'Sections et ordre', 'edit_pages', 'klone-structure', 'klone_home_structure_page' );
+	add_submenu_page( 'klone-guide', 'Modifier le site KLONE', 'Modifier le site', 'edit_pages', 'klone-content', 'klone_site_settings_page' );
+	add_submenu_page( 'klone-guide', 'Personnaliser le site KLONE', 'Aperçu personnalisé', 'edit_pages', 'klone-customizer', 'klone_open_customizer' );
 } );
 
 add_action( 'admin_post_klone_save_home_structure', 'klone_save_home_structure' );
 function klone_save_home_structure() {
-	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.', 403 ); }
+	if ( ! current_user_can( 'edit_pages' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.', 403 ); }
 	check_admin_referer( 'klone_save_home_structure' );
 	$labels = klone_home_section_labels();
 	$raw_order = isset( $_POST['klone_section_order'] ) && is_string( $_POST['klone_section_order'] ) ? wp_unslash( $_POST['klone_section_order'] ) : '[]';
@@ -302,7 +274,7 @@ function klone_save_home_structure() {
 }
 
 function klone_home_structure_page() {
-	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.', 403 ); }
+	if ( ! current_user_can( 'edit_pages' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.', 403 ); }
 	$labels = klone_home_section_labels();
 	$order = klone_home_section_order();
 	?>
@@ -332,13 +304,13 @@ function klone_home_structure_page() {
 }
 
 function klone_open_customizer() {
-	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.' ); }
+	if ( ! current_user_can( 'edit_pages' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.' ); }
 	wp_safe_redirect( admin_url( 'customize.php?autofocus[panel]=klone_content' ) );
 	exit;
 }
 
 function klone_save_site_content() {
-	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.' ); }
+	if ( ! current_user_can( 'edit_pages' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.' ); }
 	$fields = klone_content_fields();
 	$section_id = isset( $_POST['section'] ) && is_string( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
 	if ( ! isset( $fields[ $section_id ] ) ) { wp_die( 'Rubrique inconnue.', 400 ); }
@@ -366,7 +338,7 @@ function klone_save_site_content() {
 add_action( 'admin_post_klone_save_site_content', 'klone_save_site_content' );
 
 function klone_site_settings_page() {
-	if ( ! current_user_can( 'edit_klo_site_content' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.' ); }
+	if ( ! current_user_can( 'edit_pages' ) ) { wp_die( 'Vous n’avez pas l’autorisation de modifier le site.' ); }
 	$sections = klone_content_fields();
 	$section_id = isset( $_GET['section'] ) && is_string( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : key( $sections );
 	if ( ! isset( $sections[ $section_id ] ) ) { $section_id = key( $sections ); }

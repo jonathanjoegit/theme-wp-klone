@@ -2,7 +2,7 @@
 Theme Name: KLONE
 Author: KLONE
 Description: Thème WordPress pour le site officiel de KLONE, adapté du thème Klonosphere.
-Version: 1.6.1
+Version: 1.6.2
 Requires at least: 6.3
 Requires PHP: 7.4
 License: Proprietary
@@ -47,7 +47,10 @@ button { cursor: pointer; }
 
 /* Hero */
 .hero { position: relative; isolation: isolate; display: grid; min-height: 680px; height: 95svh; place-items: center; overflow: hidden; background: #10151d; text-align: center; }
-.hero-backdrop { position: absolute; z-index: -1; inset: 0; transform: scale(1.02); background-position: center 43%; background-size: cover; background-repeat: no-repeat; }
+.hero-backdrop { position: absolute; z-index: -1; inset: 0; transform: scale(1.02); overflow: hidden; }
+.hero-backdrop img, .hero-backdrop span { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-backdrop img { object-fit: cover; object-position: center 43%; }
+.hero-backdrop span { background: linear-gradient(180deg,#080b10b5 0%,#080b1033 36%,#050911e8 100%); }
 .hero-content { width: min(1000px, 92%); padding: 115px 0 60px; }
 .hero-logo { width: min(810px, 90vw); margin: 0 auto 24px; filter: drop-shadow(0 7px 20px #000d); }
 .hero-kicker { margin: 0 0 8px; color: #f7e5e4; font-size: 11px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; }

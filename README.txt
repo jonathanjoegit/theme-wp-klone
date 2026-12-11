@@ -13,6 +13,7 @@ Les pages et articles se modifient avec l’éditeur WordPress.
 Les comptes Administrateur et Éditeur peuvent modifier les réglages de contenu du thème.
 
 VERSION
+Version 1.6.2 : audit de sécurité : les écrans de réglage utilisent la capacité WordPress « modifier les pages » sans modifier les rôles, les permaliens des actualités sont échappés l’image du bandeau n’est plus injectée dans une déclaration CSS, et le titre du site reste celui configuré dans WordPress.
 Version 1.6.1 : l’écran « Modifier le site » est organisé en rubriques indépendantes et indique le type attendu pour chaque champ. Le lien Tour Dates du pied de page suit le lien réglé dans la rubrique Dates.
 Version 1.6.0 : l’ordre et la visibilité des sections de la page d’accueil se gèrent dans un écran dédié. L’ordre du menu et des liens correspondants du pied de page suit cette configuration.
 
