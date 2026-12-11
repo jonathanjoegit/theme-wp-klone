@@ -71,6 +71,7 @@ function klone_link_option( $key, $default = '' ) {
 	$url = klone_option( $key, $default );
 	if ( '' === $url ) { return ''; }
 	if ( 0 === strpos( $url, '#' ) ) { return home_url( '/' ) . $url; }
+	if ( 0 === strpos( $url, '//' ) ) { return set_url_scheme( $url ); }
 	if ( wp_parse_url( $url, PHP_URL_SCHEME ) ) { return $url; }
 	return home_url( $url );
 }
@@ -416,7 +417,7 @@ function klone_site_settings_page() {
 						<div style="display:flex;gap:8px;align-items:center"><input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="url" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text klone-image-input"><button type="button" class="button klone-choose-image">Choisir une image</button></div>
 						<?php if ( $value ) : ?><img src="<?php echo esc_url( $value ); ?>" alt="" style="display:block;max-width:220px;max-height:110px;object-fit:contain;margin-top:8px" class="klone-image-preview"><?php else : ?><img src="" alt="" style="display:none;max-width:220px;max-height:110px;object-fit:contain;margin-top:8px" class="klone-image-preview"><?php endif; ?>
 					<?php elseif ( 'url' === $type || 'external_url' === $type ) : ?>
-						<input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="text" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text" placeholder="https://… ou #section">
+						<input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="<?php echo 'external_url' === $type ? 'url' : 'text'; ?>" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text" placeholder="<?php echo 'external_url' === $type ? 'https://…' : 'https://… ou #dates'; ?>">
 					<?php else : ?>
 						<input id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" type="text" value="<?php echo esc_attr( (string) $value ); ?>" class="regular-text">
 					<?php endif; ?>

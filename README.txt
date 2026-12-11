@@ -13,6 +13,7 @@ Les pages et articles se modifient avec l’éditeur WordPress.
 Les comptes Administrateur et Éditeur peuvent modifier les réglages de contenu du thème.
 
 VERSION
+Version 1.6.5 : les liens relatifs externes au format //domaine sont également reconnus et le pied de page expose une navigation accessible.
 Version 1.6.4 : tous les liens externes du thème, du contenu des pages et des intégrations ouvrent un nouvel onglet avec les attributs de sécurité noopener et noreferrer. Les liens internes et les ancres restent dans le même onglet.
 Version 1.6.3 : les liens de pied de page (boutique, Tour Dates et contact) ont chacun une destination modifiable : URL complète ou ancre de section. Les autres liens éditables acceptent aussi les ancres et les résolvent correctement depuis les pages intérieures. Les anciennes destinations Boutique et Tour Dates sont reprises comme valeurs initiales pour ne pas perdre les réglages existants.
 Version 1.6.2 : audit de sécurité : les écrans de réglage utilisent la capacité WordPress « modifier les pages » sans modifier les rôles, les liens des actualités sont échappés, l’image du bandeau n’est plus injectée dans une déclaration CSS, et le titre du site reste celui configuré dans WordPress.

@@ -2,7 +2,7 @@
 <footer class="site-footer">
 	<?php $footer_logo = klone_option( 'logo', get_template_directory_uri() . '/assets/img/logo-transparent.png' ); if ( ! $footer_logo ) { $footer_logo = get_template_directory_uri() . '/assets/img/logo-transparent.png'; } ?>
 	<a class="footer-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img src="<?php echo esc_url( $footer_logo ); ?>" alt="KLONE"></a>
-	<div class="footer-links">
+	<nav class="footer-links" aria-label="Footer navigation">
 		<?php
 		$footer_items = array(
 			'store' => array( 'footer_store_label', 'Official store', 'footer_store_url', klone_option( 'store_url', 'https://kloneofficialshop.bigcartel.com/' ) ),
@@ -20,7 +20,7 @@
 		?>
 		<a href="<?php echo esc_url( $url ); ?>"<?php if ( $is_external ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html( $label ); ?></a>
 		<?php endforeach; ?>
-	</div>
+	</nav>
 	<div class="footer-social" role="group" aria-label="Footer social media links"><?php klone_social_links( 'footer' ); ?></div>
 	<small>© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php echo esc_html( klone_option( 'footer_copy', 'KLONE · Official website concept' ) ); ?></small>
 </footer>
