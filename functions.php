@@ -75,9 +75,27 @@ function klone_link_option( $key, $default = '' ) {
 	return home_url( $url );
 }
 function klone_link_is_external( $url ) {
-	$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
-	return in_array( $scheme, array( 'http', 'https' ), true );
+	$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	$site_host = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
+	return '' !== $host && $host !== $site_host;
 }
+/** Open external links in page content and embeds safely in a new tab. */
+function klone_external_links_new_tab( $html ) {
+	if ( ! is_string( $html ) || '' === $html || ! class_exists( 'WP_HTML_Tag_Processor' ) ) { return $html; }
+	$processor = new WP_HTML_Tag_Processor( $html );
+	while ( $processor->next_tag( 'A' ) ) {
+		$url = $processor->get_attribute( 'href' );
+		if ( ! is_string( $url ) || ! klone_link_is_external( $url ) ) { continue; }
+		$processor->set_attribute( 'target', '_blank' );
+		$rel = strtolower( (string) $processor->get_attribute( 'rel' ) );
+		$rel_tokens = preg_split( '/\s+/', trim( $rel ), -1, PREG_SPLIT_NO_EMPTY );
+		$rel_tokens[] = 'noopener';
+		$rel_tokens[] = 'noreferrer';
+		$processor->set_attribute( 'rel', implode( ' ', array_unique( $rel_tokens ) ) );
+	}
+	return $processor->get_updated_html();
+}
+add_filter( 'the_content', 'klone_external_links_new_tab', 20 );
 function klone_sanitize_embed_markup( $value ) {
 	return is_string( $value ) ? trim( $value ) : '';
 }
